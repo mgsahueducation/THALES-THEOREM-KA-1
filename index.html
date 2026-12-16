@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="kn">
+<head>
+<meta charset="utf-8">
+<title>ಥೇಲ್ಸ್ ಪ್ರಮೇಯ – Interactive Practice</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+:root{--bg:#fdf6e3;--card:#fffdf5;--ink:#2b2418;--mut:#6b5f4a;--line:#d9c9a3;--acc:#b5651d;--ok:#2e7d32;--bad:#c62828;--hl1:#f4b183;--hl2:#9dc3e6}
+@media (prefers-color-scheme:dark){:root{--bg:#1c1a16;--card:#26231d;--ink:#f1e9d6;--mut:#b5a98f;--line:#4a4435;--acc:#e8a259;--ok:#81c784;--bad:#ef9a9a;--hl1:#a8612f;--hl2:#3b6b99}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.8 "Noto Sans Kannada","Nirmala UI",system-ui,sans-serif;padding:12px;max-width:720px;margin:auto}
+h1{font-size:1.25rem;text-align:center;margin:8px 0 2px}
+.sub{text-align:center;color:var(--mut);font-size:.85rem;margin-bottom:10px}
+.bar{position:sticky;top:0;background:var(--bg);padding:6px 0;z-index:5;display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+.prog{flex:1;min-width:120px;height:8px;background:var(--line);border-radius:4px;overflow:hidden}
+.prog i{display:block;height:100%;width:0;background:var(--ok);transition:width .3s}
+button{font:inherit;font-size:.85rem;padding:5px 12px;border:1px solid var(--acc);background:var(--card);color:var(--ink);border-radius:8px;cursor:pointer}
+button.p{background:var(--acc);color:#fff}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 14px;margin:10px 0}
+.card.on{border-color:var(--acc);box-shadow:0 0 0 2px var(--acc) inset}
+.lbl{font-weight:700;color:var(--acc)}
+svg{width:100%;height:auto;display:block;background:var(--card);border:1px solid var(--line);border-radius:12px}
+svg text{fill:var(--ink);font:700 14px sans-serif}
+.tri{fill:none;stroke:var(--ink);stroke-width:2}
+.h{opacity:0;transition:opacity .25s;stroke:none}
+.h.show{opacity:.75}
+.cons{stroke:var(--mut);stroke-dasharray:3 3;fill:none;opacity:0;transition:opacity .25s}
+.cons.show{opacity:1}
+select{font:inherit;font-size:.9rem;padding:1px 4px;border:2px solid var(--line);border-radius:6px;background:var(--card);color:var(--ink);max-width:100%}
+select.ok{border-color:var(--ok);background:color-mix(in srgb,var(--ok) 18%,var(--card))}
+select.bad{border-color:var(--bad);background:color-mix(in srgb,var(--bad) 18%,var(--card))}
+.fr{display:inline-flex;flex-direction:column;align-items:center;vertical-align:middle;line-height:1.4;margin:0 3px}
+.fr>span:first-child{border-bottom:1.5px solid var(--ink);padding:0 4px}
+.msg{font-weight:700;margin:6px 0;min-height:1.5em}
+.tip{font-size:.85rem;color:var(--mut)}
+</style>
+</head>
+<body>
+<h1>ಮೂಲ ಸಮಾನುಪಾತತೆಯ (ಥೇಲ್ಸ್) ಪ್ರಮೇಯ</h1>
+<div class="sub">Basic Proportionality Theorem – fill the blanks, tap a step to see it on the figure</div>
+
+<div class="bar">
+  <div class="prog"><i id="pb"></i></div><span id="sc" class="tip">0/0</span>
+  <button class="p" id="chk">ಪರೀಕ್ಷಿಸಿ ✔</button>
+  <button id="ans">ಉತ್ತರ 👁</button>
+  <button id="rst">ಮರು ↻</button>
+</div>
+<div class="msg" id="msg"></div>
+
+<svg viewBox="0 0 300 210" role="img" aria-label="Triangle ABC with DE parallel to BC">
+  <polygon id="ADE" class="h" points="150,20 90,105 210,105" fill="var(--hl1)"/>
+  <polygon id="BDE" class="h" points="30,190 90,105 210,105" fill="var(--hl2)"/>
+  <polygon id="CED" class="h" points="270,190 90,105 210,105" fill="var(--hl2)"/>
+  <polygon class="tri" points="150,20 30,190 270,190"/>
+  <line x1="90" y1="105" x2="210" y2="105" stroke="var(--acc)" stroke-width="2.5"/>
+  <g id="c1" class="cons"><line x1="210" y1="105" x2="130" y2="48"/><line x1="90" y1="105" x2="170" y2="48"/></g>
+  <g id="c2" class="cons"><line x1="30" y1="190" x2="210" y2="105"/><line x1="270" y1="190" x2="90" y2="105"/></g>
+  <text x="145" y="14">A</text><text x="14" y="198">B</text><text x="274" y="198">C</text>
+  <text x="70" y="106">D</text><text x="214" y="106">E</text>
+  <g id="mn" style="display:none"><text x="116" y="46">N</text><text x="172" y="46">M</text></g>
+</svg>
+
+<div id="steps"></div>
+<p class="tip">💡 ಸರಿ ಉತ್ತರ ಹಸಿರು, ತಪ್ಪಾದರೆ ಕೆಂಪು. ತಪ್ಪಾದರೆ ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ – ಸ್ವತಃ ಕಲಿಯಿರಿ!</p>
+
+<script>
+const F=(n,d)=>`<span class="fr"><span>${n}</span><span>${d}</span></span>`;
+// blanks: id -> [correct, ...distractors]
+const B={
+ s1:["ಬಾಹುವಿಗೆ","ಕೋನಕ್ಕೆ","ಶೃಂಗಕ್ಕೆ"],
+ s2:["ಸಮಾಂತರ","ಲಂಬ","ಮಧ್ಯಬಿಂದು"],
+ s3:["ಸಮಾನುಪಾತದಲ್ಲಿ","ಸಮಭಾಗವಾಗಿ","ಲಂಬವಾಗಿ"],
+ g1:["DE ∥ BC","DE ⊥ BC","AD ∥ BC"],
+ p1:["AD/DB","AD/AB","DB/EC"],
+ p2:["AE/EC","AE/AC","CD/BE"],
+ c1:["AB","AC","BC"],
+ c2:["AC","AB","DE"],
+ c3:["CD","CM","AN"],
+ c4:["BE","BN","AM"],
+ a1:["EN","EM","AD"],
+ b1:["DM","DN","BC"],
+ a1x:["EN","DM","AD"],
+ b1x:["DM","EN","BC"],
+ a2:["AD/DB","AB/DB","AD/AB"],
+ b2:["AE/EC","AE/AC","AC/EC"],
+ r1:["DE","BC","AB"],
+ f1:["AD/DB","AD/AB","DB/AD"],
+ f2:["AE/EC","AE/AC","EC/AE"],
+ r2:["ಒಂದೇ ಪಾದ","ಒಂದೇ ಎತ್ತರ","ಒಂದೇ ಕೋನ"],
+ r3:["ಸಮಾಂತರ ರೇಖೆಗಳ","ಲಂಬ ರೇಖೆಗಳ","ಕರ್ಣಗಳ"]
+};
+const S=[
+ {t:"ಹೇಳಿಕೆ",hl:[],c:[],h:`ತ್ರಿಭುಜದ ಯಾವುದೇ ಒಂದು [[s1]] ಎಳೆದ [[s2]] ರೇಖೆಯು ಉಳಿದೆರಡು ಬಾಹುಗಳನ್ನು [[s3]] ವಿಭಾಗಿಸುತ್ತದೆ.`},
+ {t:"ದತ್ತ",hl:["ADE"],c:[],h:`Δ ABC ಯಲ್ಲಿ [[g1]]`},
+ {t:"ಸಾಧನೀಯ",hl:[],c:[],h:`[[p1]] = [[p2]]`},
+ {t:"ರಚನೆ",hl:[],c:["c1","c2","mn"],h:`1) [[b1]] ⊥ [[c2]] ಮತ್ತು [[a1]] ⊥ [[c1]] ಎಳೆದಿದೆ.<br>2) [[c3]] ಮತ್ತು [[c4]] ಸೇರಿಸಿದೆ.`},
+ {t:"ಸಾಧನೆ 1",hl:["ADE","BDE"],c:["c1","c2","mn"],h:`Δ ADE ಮತ್ತು Δ BDE ಗಳಲ್ಲಿ<br>${F("(Δ ADE) ವಿ","(Δ BDE) ವಿ")} = ${F("½ × AD × [[a1x]]","½ × DB × [[a1x]]")} = [[a2]] ……… 1`},
+ {t:"ಸಾಧನೆ 2",hl:["ADE","CED"],c:["c1","c2","mn"],h:`Δ ADE ಮತ್ತು Δ CED ಗಳಲ್ಲಿ<br>${F("(Δ ADE) ವಿ","(Δ CED) ವಿ")} = ${F("½ × AE × [[b1x]]","½ × EC × [[b1x]]")} = [[b2]] ……… 2`},
+ {t:"ಸಾಧನೆ 3",hl:["BDE","CED"],c:["c2"],h:`Δ BDE ವಿಸ್ತೀರ್ಣ = Δ CED ವಿಸ್ತೀರ್ಣ ……… 3<br>(DE ∥ BC; ಯಾಕೆಂದರೆ, ಅವು [[r2]] [[r1]] ಹಾಗೂ ಒಂದು ಜೊತೆ [[r3]] ನಡುವೆ ಇವೆ)`},
+ {t:"ತೀರ್ಮಾನ",hl:[],c:[],h:`1, 2 ಮತ್ತು 3 ರಿಂದ: [[f1]] = [[f2]] ∎`}
+];
+const sh=a=>a.map(v=>[Math.random(),v]).sort((x,y)=>x[0]-y[0]).map(x=>x[1]);
+const root=document.getElementById('steps');
+S.forEach((s,i)=>{
+  const d=document.createElement('div');d.className='card';
+  d.innerHTML=`<span class="lbl">${s.t} :</span> `+s.h.replace(/\[\[(\w+)\]\]/g,(_,k)=>{
+    const o=sh(B[k]);
+    return `<select data-k="${k}"><option value="">—</option>${o.map(x=>`<option>${x}</option>`).join('')}</select>`;
+  });
+  d.onclick=()=>focus(i);
+  root.appendChild(d);
+});
+function focus(i){
+  document.querySelectorAll('.card').forEach((c,j)=>c.classList.toggle('on',i===j));
+  ['ADE','BDE','CED'].forEach(id=>document.getElementById(id).classList.toggle('show',S[i].hl.includes(id)));
+  ['c1','c2'].forEach(id=>document.getElementById(id).classList.toggle('show',S[i].c.includes(id)));
+  document.getElementById('mn').style.display=S[i].c.includes('mn')?'':'none';
+}
+const sels=()=>[...document.querySelectorAll('select')];
+function update(msg){
+  const ok=sels().filter(s=>s.classList.contains('ok')).length,n=sels().length;
+  pb.style.width=ok/n*100+'%';sc.textContent=ok+'/'+n;
+  document.getElementById('msg').textContent=msg||'';
+}
+chk.onclick=()=>{
+  let empty=0;
+  sels().forEach(s=>{
+    s.classList.remove('ok','bad');
+    if(!s.value){empty++;return}
+    s.classList.add(s.value===B[s.dataset.k][0]?'ok':'bad');
+  });
+  const ok=sels().filter(s=>s.classList.contains('ok')).length;
+  update(ok===sels().length?'🎉 ಅದ್ಭುತ! ಪ್ರಮೇಯ ಸಂಪೂರ್ಣ ಸಾಬೀತಾಯಿತು.':
+         empty?`ಇನ್ನೂ ${empty} ಖಾಲಿ ಇವೆ. ಉಳಿದವನ್ನು ತುಂಬಿ.`:'ಕೆಂಪು ಬಣ್ಣದವನ್ನು ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ.');
+};
+ans.onclick=()=>{sels().forEach(s=>{s.value=B[s.dataset.k][0];s.classList.remove('bad');s.classList.add('ok')});update('ಸಂಪೂರ್ಣ ಸಾಧನೆ ತೋರಿಸಲಾಗಿದೆ – ಈಗ ಮರು ಒತ್ತಿ ಸ್ವತಃ ಪ್ರಯತ್ನಿಸಿ.')};
+rst.onclick=()=>{sels().forEach(s=>{s.value='';s.classList.remove('ok','bad')});update('');focus(0)};
+document.addEventListener('change',e=>{if(e.target.tagName==='SELECT'){const c=e.target.closest('.card');focus([...root.children].indexOf(c))}});
+update();focus(0);
+</script>
+</body>
+</html>
